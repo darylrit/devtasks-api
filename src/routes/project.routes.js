@@ -1,40 +1,40 @@
-import { Router } from "express";
+
+import { Router } from 'express';
+
+import {
+  getAllProjects,
+  getProjectById,
+  createProject,
+  updateProject,
+  deleteProject,
+} from '../controllers/project.controller.js';
+
+import {
+  validateProjectId,
+  validateCreateProject,
+  validateUpdateProject,
+} from '../validators/project.validator.js';
 
 const router = Router();
 
 // Obtener todos los proyectos.
-router.get('/', (req, res) => {
-    return res.status(501).json({
-        message: 'Get all projects - Not implemented yet',
-    });
-});
+router.get('/', getAllProjects);
 
-// Obtener un proyecto por su ID.
-router.get('/:id', (req, res) => {
-    return res.status(501).json({
-        message: 'Get project by ID - Not implemented yet',
-    });
-});
+// Obtener un proyecto por ID.
+router.get('/:id', validateProjectId, getProjectById);
 
 // Crear un proyecto.
-router.post('/', (req, res) => {
-  return res.status(501).json({
-    message: 'Create project - Not implemented yet',
-  });
-});
+router.post('/', validateCreateProject, createProject);
 
 // Actualizar un proyecto.
-router.put('/:id', (req, res) => {
-  return res.status(501).json({
-    message: 'Update project - Not implemented yet',
-  });
-});
+router.put(
+  '/:id',
+  validateProjectId,
+  validateUpdateProject,
+  updateProject
+);
 
 // Eliminar un proyecto.
-router.delete('/:id', (req, res) => {
-  return res.status(501).json({
-    message: 'Delete project - Not implemented yet',
-  });
-});
+router.delete('/:id', validateProjectId, deleteProject);
 
 export default router;
