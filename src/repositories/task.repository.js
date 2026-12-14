@@ -153,3 +153,27 @@ export async function remove(id) {
 
     return result.affectedRows > 0;
 }
+
+
+export async function getCompletionStats(projectId) {
+    const sql = `
+        SELECT
+            COUNT(*) AS total_tasks,
+            SUM(
+                CASE
+                    WHEN status = 'completed' THEN 1
+                    ELSE 0
+                END
+            ) AS completed_tasks
+        FROM tasks
+        WHERE project_id = ?
+    `;
+
+    const [rows] = await pool.execute(sql, [projectId]);
+
+    return {
+        totalTasks: Number(rows[0].total_tasks),
+        completedTasks: Number(rows[0].completed_tasks ?? 0)
+    };
+}
+

@@ -60,6 +60,67 @@ describe('Tasks API - Integration tests', () => {
         return response.body.data;
     }
 
+    // Obtener un proyecto para comprobar su estado.
+    async function getProject(projectId) {
+        const response = await request(app)
+            .get(`/api/projects/${projectId}`);
+
+        assert.equal(response.status, 200);
+
+        return response.body.data;
+    }
+
+    // Actualizar una tarea utilizando todos los campos requeridos.
+    async function updateTask(task, overrides = {}) {
+        const response = await request(app)
+            .put(`/api/tasks/${task.id}`)
+            .send({
+                project_id: task.project_id,
+                title: task.title,
+                description: task.description,
+                status: task.status,
+                priority: task.priority,
+                due_date: task.due_date,
+                ...overrides
+            });
+
+        return response;
+    }
+
+    // Obtener la fecha actual en la zona horaria de Uruguay.
+    function getTodayDate() {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Montevideo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(new Date());
+
+        const values = {};
+
+        for (const part of parts) {
+            if (part.type !== 'literal') {
+                values[part.type] = part.value;
+            }
+        }
+
+        return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    // Obtener una fecha desplazada respecto al día actual.
+    // Por ejemplo: -1 = ayer, 1 = mañana.
+    function getDateOffset(days) {
+        const [year, month, day] = getTodayDate()
+            .split('-')
+            .map(Number);
+
+        const date = new Date(Date.UTC(year, month - 1, day));
+
+        date.setUTCDate(date.getUTCDate() + days);
+
+        return date.toISOString().slice(0, 10);
+    }
+    
     // --------------------------------------------------
     // GET /api/tasks
     // --------------------------------------------------
@@ -224,6 +285,55 @@ describe('Tasks API - Integration tests', () => {
             });
 
         assert.equal(response.status, 400);
+    });
+
+    it('POST /api/tasks - debería rechazar una fecha anterior a hoy', async () => {
+    const projectId = await createProject();
+
+    const response = await request(app)
+        .post('/api/tasks')
+        .send({
+            project_id: projectId,
+            title: 'Tarea con fecha pasada',
+            due_date: getDateOffset(-1),
+        });
+
+    assert.equal(response.status, 400);
+    });
+
+    it('POST /api/tasks - debería aceptar una fecha igual a hoy', async () => {
+    const projectId = await createProject();
+
+    // Obtener la fecha actual de Uruguay.
+    const today = getTodayDate();
+
+    const response = await request(app)
+        .post('/api/tasks')
+        .send({
+            project_id: projectId,
+            title: 'Tarea con fecha de hoy',
+            due_date: today,
+        });
+
+    assert.equal(response.status, 201);
+    assert.equal(response.body.data.due_date.slice(0, 10), today);
+    });
+
+    it('POST /api/tasks - debería aceptar una fecha futura', async () => {
+        const projectId = await createProject();
+
+        const futureDate = getDateOffset(5);
+
+        const response = await request(app)
+            .post('/api/tasks')
+            .send({
+                project_id: projectId,
+                title: 'Tarea con fecha futura',
+                due_date: futureDate,
+            });
+
+        assert.equal(response.status, 201);
+        assert.equal(response.body.data.due_date.slice(0, 10), futureDate);
     });
 
     it('POST /api/tasks - debería devolver 404 si el proyecto no existe', async () => {
@@ -443,5 +553,157 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(getTaskResponse.status, 404);
     });
 
+
+    // --------------------------------------------------
+    // SINCRONIZACIÓN AUTOMÁTICA DEL ESTADO DEL PROYECTO
+    // --------------------------------------------------
+
+    it('POST /api/tasks - debería mantener el proyecto activo al crear una tarea pendiente', async () => {
+        const projectId = await createProject();
+
+        await createTask(projectId, {
+            status: 'pending'
+        });
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'active');
+    });
+
+    it('POST /api/tasks - debería completar el proyecto al crear una tarea completada', async () => {
+        const projectId = await createProject();
+
+        await createTask(projectId, {
+            status: 'completed'
+        });
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'completed');
+    });
+
+    it('PUT /api/tasks/:id - debería completar el proyecto al completar todas sus tareas', async () => {
+        const projectId = await createProject();
+
+        const task = await createTask(projectId);
+
+        await updateTask(task, {
+            status: 'completed'
+        });
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'completed');
+    });
+
+    it('PUT /api/tasks/:id - debería volver a activar el proyecto al reabrir una tarea', async () => {
+        const projectId = await createProject();
+
+        const task = await createTask(projectId, {
+            status: 'completed'
+        });
+
+        await updateTask(task, {
+            status: 'pending'
+        });
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'active');
+    });
+
+    it('PUT /api/tasks/:id - debería mantener activo el proyecto si tiene tareas pendientes', async () => {
+        const projectId = await createProject();
+
+        await createTask(projectId, {
+            title: 'Tarea completada',
+            status: 'completed'
+        });
+
+        await createTask(projectId, {
+            title: 'Tarea pendiente',
+            status: 'pending'
+        });
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'active');
+    });
+
+    it('DELETE /api/tasks/:id - debería completar el proyecto al eliminar su última tarea pendiente', async () => {
+        const projectId = await createProject();
+
+        await createTask(projectId, {
+            title: 'Tarea completada',
+            status: 'completed'
+        });
+
+        const pendingTask = await createTask(projectId, {
+            title: 'Tarea pendiente',
+            status: 'pending'
+        });
+
+        await request(app)
+            .delete(`/api/tasks/${pendingTask.id}`)
+            .expect(204);
+
+        const project = await getProject(projectId);
+
+        assert.equal(project.status, 'completed');
+    });
+
+    it('DELETE /api/tasks/:id - debería conservar el estado del proyecto al eliminar su única tarea', async () => {
+    const projectId = await createProject();
+
+    const task = await createTask(projectId, {
+        title: 'Única tarea del proyecto',
+        status: 'completed'
+    });
+
+    // Comprobar que el proyecto quedó completado.
+    const projectBeforeDelete = await getProject(projectId);
+
+    assert.equal(projectBeforeDelete.status, 'completed');
+
+    // Eliminar la única tarea.
+    await request(app)
+        .delete(`/api/tasks/${task.id}`)
+        .expect(204);
+
+    // Comprobar que el proyecto conserva su estado.
+    const projectAfterDelete = await getProject(projectId);
+
+    assert.equal(projectAfterDelete.status, 'completed');
+    });
+
+    it('PUT /api/tasks/:id - debería sincronizar ambos proyectos al mover una tarea', async () => {
+        const firstProjectId = await createProject();
+        const secondProjectId = await createProject();
+
+        await createTask(firstProjectId, {
+            title: 'Tarea pendiente restante',
+            status: 'pending'
+        });
+
+        const completedTask = await createTask(firstProjectId, {
+            title: 'Tarea que se moverá',
+            status: 'completed'
+        });
+
+        await createTask(secondProjectId, {
+            title: 'Tarea completada del segundo proyecto',
+            status: 'completed'
+        });
+
+        await updateTask(completedTask, {
+            project_id: secondProjectId
+        });
+
+        const firstProject = await getProject(firstProjectId);
+        const secondProject = await getProject(secondProjectId);
+
+        assert.equal(firstProject.status, 'active');
+        assert.equal(secondProject.status, 'completed');
+    });
 
 });

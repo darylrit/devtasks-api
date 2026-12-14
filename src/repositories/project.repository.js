@@ -56,3 +56,16 @@ export async function deleteById(id) {
 
   return result.affectedRows;
 }
+
+
+export async function updateStatus(id, status) {
+    const sql = `
+        UPDATE projects
+        SET status = ?
+        WHERE id = ?
+    `;
+
+    const [result] = await pool.execute(sql, [status, id]);
+
+    return result.affectedRows;
+}

@@ -71,6 +71,26 @@ function isValidDate(value) {
     );
 }
 
+// Obtener la fecha actual en la zona horaria de Uruguay.
+function getTodayDate() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Montevideo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    for (const part of parts) {
+        if (part.type !== 'literal') {
+            values[part.type] = part.value;
+        }
+    }
+
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
 function hasUnexpectedFields(body, allowedFields) {
     return Object.keys(body).some(
         field => !allowedFields.includes(field)
@@ -164,13 +184,21 @@ export function validateCreateTask(req, res, next) {
 
     if (
         body.due_date !== undefined &&
-        body.due_date !== null &&
-        !isValidDate(body.due_date)
+        body.due_date !== null
     ) {
-        return sendValidationError(
-            res,
-            'due_date must be a valid date in YYYY-MM-DD format.'
-        );
+        if (!isValidDate(body.due_date)) {
+            return sendValidationError(
+                res,
+                'due_date must be a valid date in YYYY-MM-DD format.'
+            );
+        }
+
+        if (body.due_date < getTodayDate()) {
+            return sendValidationError(
+                res,
+                'due_date cannot be earlier than today.'
+            );
+        }
     }
 
     body.project_id = Number(body.project_id);

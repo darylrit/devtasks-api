@@ -9,6 +9,28 @@ function createError(message, statusCode) {
     return error;
 }
 
+/**
+ * Actualiza automáticamente el estado de un proyecto
+ * según el estado de sus tareas.
+ */
+async function synchronizeProjectStatus(projectId) {
+    const stats = await taskRepository.getCompletionStats(projectId);
+
+    // Un proyecto sin tareas conserva su estado actual.
+    if (stats.totalTasks === 0) {
+        return;
+    }
+
+    const allTasksCompleted =
+        stats.completedTasks === stats.totalTasks;
+
+    const newStatus = allTasksCompleted
+        ? 'completed'
+        : 'active';
+
+    await projectRepository.updateStatus(projectId, newStatus);
+}
+
 export async function getAllTasks(filters = {}) {
     return taskRepository.findAll(filters);
 }
@@ -45,7 +67,11 @@ export async function createTask(taskData) {
         );
     }
 
-    return taskRepository.create(taskData);
+    const task = await taskRepository.create(taskData);
+
+    await synchronizeProjectStatus(taskData.project_id);
+
+    return task;
 }
 
 export async function updateTask(id, taskData) {
@@ -66,7 +92,19 @@ export async function updateTask(id, taskData) {
         );
     }
 
-    return taskRepository.update(id, taskData);
+    const updatedTask = await taskRepository.update(id, taskData);
+
+    // Si la tarea cambió de proyecto, sincronizamos ambos.
+    const previousProjectId = existingTask.project_id;
+    const newProjectId = updatedTask.project_id;
+
+    await synchronizeProjectStatus(previousProjectId);
+
+    if (String(previousProjectId) !== String(newProjectId)) {
+        await synchronizeProjectStatus(newProjectId);
+    }
+
+    return updatedTask;
 }
 
 export async function deleteTask(id) {
@@ -76,5 +114,7 @@ export async function deleteTask(id) {
         throw createError('Task not found.', 404);
     }
 
-    return taskRepository.remove(id);
+    await taskRepository.remove(id);
+
+    await synchronizeProjectStatus(existingTask.project_id);
 }
