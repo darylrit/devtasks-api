@@ -1,4 +1,4 @@
-
+// Dashboard.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -178,6 +178,7 @@ tasks.forEach((task) => {
   tasksByProject.get(projectId).push(task);
 });
 
+
 // Calculamos el progreso real de cada proyecto.
 const projectsWithProgress = projects.map((project) => {
   const projectTasks = tasksByProject.get(String(project.id)) || [];
@@ -186,9 +187,17 @@ const projectsWithProgress = projects.map((project) => {
     (task) => task.status === 'completed'
   ).length;
 
-  const progress = projectTasks.length > 0
-    ? Math.round((completed / projectTasks.length) * 100)
-    : 0;
+  // Un proyecto marcado como completado siempre muestra 100%.
+  // Los demás calculan su progreso según las tareas finalizadas.
+  let progress = 0;
+
+  if (project.status === 'completed') {
+    progress = 100;
+  } else if (projectTasks.length > 0) {
+    progress = Math.round(
+      (completed / projectTasks.length) * 100
+    );
+  }
 
   const status = projectStatusConfig[project.status] || {
     label: project.status,
@@ -202,6 +211,7 @@ const projectsWithProgress = projects.map((project) => {
     color: status.color,
   };
 });
+
 
   // Ordenamos por fecha de creación, de más reciente a más antiguo.
   const recentProjects = [...projectsWithProgress]

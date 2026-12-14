@@ -1,4 +1,4 @@
-
+// Tasks.jsx
 import { useEffect, useState } from 'react';
 
 import {
@@ -8,12 +8,14 @@ import {
   X,
   RotateCcw,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 
 import {
   getTasks,
   createTask,
   updateTask,
+  deleteTask,
 } from '../services/task.service';
 
 import { getProjects } from '../services/project.service';
@@ -78,10 +80,35 @@ function Tasks() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [formData, setFormData] = useState(initialForm);
+  // Controlar qué tarea se está eliminando.
+  const [deletingTaskId, setDeletingTaskId] = useState(null);
 
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+
+  // Obtener la fecha actual en formato YYYY-MM-DD,
+  // utilizando la zona horaria local del navegador.
+  function getTodayDate() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  // Formatear una fecha YYYY-MM-DD para mostrarla en la tabla.
+  function formatDueDate(date) {
+    if (!date) return 'Sin fecha';
+
+    const [year, month, day] = String(date)
+      .slice(0, 10)
+      .split('-');
+
+    return `${day}/${month}/${year}`;
+  }
 
   // Cargar proyectos y tareas.
   useEffect(() => {
@@ -226,6 +253,36 @@ function Tasks() {
     }
   }
 
+  // Eliminar una tarea.
+async function handleDeleteTask(task) {
+  const confirmed = window.confirm(
+    `¿Estás seguro de que deseas eliminar la tarea "${task.title}"? Esta acción no se puede deshacer.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setDeletingTaskId(task.id);
+    setError('');
+
+    await deleteTask(task.id);
+
+    // Actualizar la lista sin modificar los filtros aplicados.
+      setTasks((previousTasks) =>
+        previousTasks.filter(
+          (currentTask) => currentTask.id !== task.id
+        )
+      );
+
+    } catch (err) {
+      setError(
+        err.message || 'No se pudo eliminar la tarea.'
+      );
+    } finally {
+      setDeletingTaskId(null);
+    }
+  }
+
   // Aplicar filtros.
   async function applyFilters() {
     try {
@@ -284,6 +341,15 @@ function Tasks() {
   );
 
   const isEditing = editingTaskId !== null;
+
+  // Fecha mínima permitida en el formulario.
+  // Al crear, no se permiten fechas anteriores a hoy.
+  // Al editar, se permite conservar una fecha vencida.
+  const minDueDate = isEditing
+    ? formData.due_date && formData.due_date < getTodayDate()
+      ? formData.due_date
+      : getTodayDate()
+    : getTodayDate();
 
   return (
     <section className="content-page">
@@ -437,6 +503,7 @@ function Tasks() {
             <div className="tasks-table-row tasks-table-header">
               <span>Tarea</span>
               <span>Proyecto</span>
+              <span>Fecha límite</span>
               <span>Prioridad</span>
               <span>Estado</span>
               <span>Acciones</span>
@@ -466,6 +533,10 @@ function Tasks() {
                   </span>
 
                   <span>
+                    {formatDueDate(task.due_date)}
+                  </span>
+
+                  <span>
                     <span className={`priority ${priority.color}`}>
                       {priority.label}
                     </span>
@@ -477,16 +548,28 @@ function Tasks() {
                     </span>
                   </span>
 
-                  <span>
+                  <span className="task-actions">
                     <button
                       type="button"
                       className="secondary-button"
                       onClick={() => openEditModal(task)}
                       aria-label={`Editar tarea ${task.title}`}
                       title="Editar tarea"
+                      disabled={deletingTaskId !== null}
                     >
                       <Pencil size={16} />
                       Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      className="task-delete-button"
+                      onClick={() => handleDeleteTask(task)}
+                      aria-label={`Eliminar tarea ${task.title}`}
+                      title="Eliminar tarea"
+                      disabled={deletingTaskId !== null}
+                    >
+                      <Trash2 size={17} />
                     </button>
                   </span>
                 </div>
@@ -644,6 +727,7 @@ function Tasks() {
                   name="due_date"
                   type="date"
                   value={formData.due_date}
+                  min={minDueDate}
                   onChange={handleInputChange}
                   disabled={saving}
                 />

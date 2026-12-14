@@ -352,6 +352,133 @@
   margin-top: 8px;
 }
 
+/* Tareas dentro de las tarjetas de proyectos */
+
+.project-tasks {
+  margin-top: 8px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.project-tasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.project-tasks-header h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.project-task-summary {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.project-task-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-task-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.project-task-item:first-child {
+  border-top: 0;
+  padding-top: 3px;
+}
+
+.project-task-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+
+.project-task-name {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.project-task-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.task-status-badge {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.task-status-badge.pending {
+  color: var(--orange);
+  background: #f0a34a1c;
+}
+
+.task-status-badge.progress {
+  color: var(--purple);
+  background: #a18cff1c;
+}
+
+.task-status-badge.completed {
+  color: var(--green);
+  background: #39c98a1c;
+}
+
+.task-priority {
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.task-priority.low {
+  color: var(--green);
+}
+
+.task-priority.medium {
+  color: var(--orange);
+}
+
+.task-priority.high {
+  color: #f17883;
+}
+
+.project-task-date {
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--text-muted);
+  font-size: 9px;
+}
+
+.project-tasks-empty {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.project-task-more {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
 /* Tabla de tareas */
 
 .task-table-panel,
@@ -360,12 +487,18 @@
 }
 
 .tasks-table {
-  min-width: 650px;
+  min-width: 800px;
 }
 
 .tasks-table-row {
   display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr;
+  grid-template-columns:
+  minmax(0, 2fr)
+  minmax(0, 1.4fr)
+  minmax(0, 1.1fr)
+  minmax(0, 0.8fr)
+  minmax(0, 1fr)
+  minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   min-height: 61px;
@@ -373,6 +506,10 @@
   border-top: 1px solid var(--border-color);
   color: var(--text-secondary);
   font-size: 11px;
+}
+
+.tasks-table-row > span {
+  white-space: nowrap;
 }
 
 .tasks-table-row > strong {
@@ -653,6 +790,15 @@
 }
 
 @media (max-width: 500px) {
+  
+  .project-task-item {
+    gap: 6px;
+  }
+
+  .project-task-date {
+    font-size: 8px;
+  }
+  
   .project-modal {
     padding: 21px;
   }
@@ -664,4 +810,35 @@
   .modal-actions button {
     width: 100%;
   }
+}
+
+/* Acciones de las tareas */
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.task-delete-button:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.task-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

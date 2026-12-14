@@ -2,6 +2,11 @@
 import { apiRequest } from './api';
 
 // Obtener todas las tareas, con filtros opcionales.
+
+function notifyTasksUpdated() {
+  window.dispatchEvent(new Event('devtasks:tasks-updated'));
+}
+
 export async function getTasks(filters = {}) {
   const queryParams = new URLSearchParams();
 
@@ -48,6 +53,8 @@ export async function createTask(taskData) {
     body: JSON.stringify(taskData),
   });
 
+  notifyTasksUpdated();
+
   return response.data;
 }
 
@@ -58,6 +65,8 @@ export async function updateTask(id, taskData) {
     body: JSON.stringify(taskData),
   });
 
+  notifyTasksUpdated();
+
   return response.data;
 }
 
@@ -66,4 +75,6 @@ export async function deleteTask(id) {
   await apiRequest(`/tasks/${id}`, {
     method: 'DELETE',
   });
+
+  notifyTasksUpdated();
 }

@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from 'react';
+// Projects.jsx
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   FolderKanban,
@@ -13,6 +13,8 @@ import {
   createProject,
   updateProject,
 } from '../services/project.service';
+
+import { getTasks } from '../services/task.service';
 
 const statusConfig = {
   active: {
@@ -29,6 +31,52 @@ const statusConfig = {
   },
 };
 
+const taskStatusConfig = {
+  pending: {
+    label: 'Pendiente',
+    color: 'pending',
+  },
+  in_progress: {
+    label: 'En progreso',
+    color: 'progress',
+  },
+  completed: {
+    label: 'Completada',
+    color: 'completed',
+  },
+};
+
+const priorityConfig = {
+  low: {
+    label: 'Baja',
+    color: 'low',
+  },
+  medium: {
+    label: 'Media',
+    color: 'medium',
+  },
+  high: {
+    label: 'Alta',
+    color: 'high',
+  },
+};
+
+function formatDueDate(date) {
+  if (!date) {
+    return 'Sin fecha';
+  }
+
+  const [year, month, day] = String(date)
+    .slice(0, 10)
+    .split('-');
+
+  if (!year || !month || !day) {
+    return 'Sin fecha';
+  }
+
+  return `${day}/${month}/${year}`;
+}
+
 const initialForm = {
   name: '',
   description: '',
@@ -37,7 +85,7 @@ const initialForm = {
 
 function Projects() {
   const [projects, setProjects] = useState([]);
-
+  const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,27 +96,49 @@ function Projects() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Cargar proyectos.
-  async function loadProjects() {
-    try {
-      setLoading(true);
-      setError('');
+  // Cargar proyectos y tareas.
+const loadProjects = useCallback(async () => {
+  try {
+    setLoading(true);
+    setError('');
 
-      const data = await getProjects();
+    // Obtener ambos recursos en paralelo.
+    const [projectsData, tasksData] = await Promise.all([
+      getProjects(),
+      getTasks(),
+    ]);
 
-      setProjects(data);
+    setProjects(projectsData);
+    setTasks(tasksData);
     } catch (err) {
       setError(
-        err.message || 'No se pudieron cargar los proyectos.'
+        err.message || 'No se pudieron cargar los proyectos y sus tareas.'
       );
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
+  loadProjects();
+
+  // Actualizar las tarjetas cuando cambien las tareas.
+  function handleTasksUpdated() {
     loadProjects();
-  }, []);
+  }
+
+  window.addEventListener(
+    'devtasks:tasks-updated',
+    handleTasksUpdated
+  );
+
+  return () => {
+    window.removeEventListener(
+      'devtasks:tasks-updated',
+      handleTasksUpdated
+    );
+  };
+  }, [loadProjects]);
 
   // Actualizar los campos del formulario.
   function handleInputChange(event) {
@@ -150,6 +220,19 @@ function Projects() {
   }
 
   const isEditing = editingProjectId !== null;
+
+  // Agrupar las tareas utilizando el ID del proyecto.
+const tasksByProject = tasks.reduce((grouped, task) => {
+  const projectId = String(task.project_id);
+
+  if (!grouped[projectId]) {
+    grouped[projectId] = [];
+  }
+
+  grouped[projectId].push(task);
+
+  return grouped;
+  }, {});
 
   return (
     <section className="content-page">
@@ -244,6 +327,91 @@ function Projects() {
                 <p>
                   {project.description || 'Sin descripción.'}
                 </p>
+
+                {/* TAREAS DEL PROYECTO */}
+                {(() => {
+                  const projectTasks = tasksByProject[String(project.id)] || [];
+
+                  const completedTasks = projectTasks.filter(
+                    (task) => task.status === 'completed'
+                  ).length;
+
+                  const visibleTasks = projectTasks.slice(0, 3);
+                  const remainingTasks = projectTasks.length - visibleTasks.length;
+
+                  return (
+                    <div className="project-tasks">
+
+                      <div className="project-tasks-header">
+                        <h4>Tareas</h4>
+
+                        <span className="project-task-summary">
+                          {completedTasks}/{projectTasks.length} completadas
+                        </span>
+                      </div>
+
+                      {projectTasks.length === 0 ? (
+                        <p className="project-tasks-empty">
+                          Este proyecto todavía no tiene tareas.
+                        </p>
+                      ) : (
+                        <>
+                          <div className="project-task-list">
+
+                            {visibleTasks.map((task) => {
+                              const taskStatus = taskStatusConfig[task.status] || {
+                                label: task.status,
+                                color: 'pending',
+                              };
+
+                              const priority = priorityConfig[task.priority] || {
+                                label: task.priority,
+                                color: 'medium',
+                              };
+
+                              return (
+                                <div
+                                  className="project-task-item"
+                                  key={task.id}
+                                >
+                                  <div className="project-task-main">
+                                    <span className="project-task-name">
+                                      {task.title}
+                                    </span>
+
+                                    <div className="project-task-meta">
+
+                                      <span className={`task-status-badge ${taskStatus.color}`}>
+                                        {taskStatus.label}
+                                      </span>
+
+                                      <span className={`task-priority ${priority.color}`}>
+                                        {priority.label}
+                                      </span>
+
+                                    </div>
+                                  </div>
+
+                                  <span className="project-task-date">
+                                    {formatDueDate(task.due_date)}
+                                  </span>
+                                </div>
+                              );
+                            })}
+
+                          </div>
+
+                          {remainingTasks > 0 && (
+                            <p className="project-task-more">
+                              + {remainingTasks} tareas más
+                            </p>
+                          )}
+                        </>
+                      )}
+
+                    </div>
+                  );
+                })()}
               </article>
             );
           })}
