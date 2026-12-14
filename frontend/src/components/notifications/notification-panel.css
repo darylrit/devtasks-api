@@ -1,0 +1,165 @@
+
+.notification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.notification-panel {
+  position: fixed;
+  top: 75px;
+  right: 24px;
+  z-index: 100;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  color: #e5e7eb;
+  background: #171b26;
+  border: 1px solid #292f3d;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  background: #171b26;
+  border-bottom: 1px solid #292f3d;
+}
+
+.notification-panel-header h2 {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.notification-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  color: #8b93a7;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.notification-close:hover {
+  color: #ffffff;
+  background: #292f3d;
+}
+
+.notification-empty {
+  padding: 30px 18px;
+  color: #929bad;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .notification-panel {
+    top: 68px;
+    right: 16px;
+  }
+}
+
+
+.notification-panel-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notification-panel-header > div span {
+  color: #929bad;
+  font-size: 12px;
+}
+
+.notification-list {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #292f3d;
+}
+
+.notification-item-indicator {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #a78bfa;
+}
+
+.notification-item.overdue .notification-item-indicator {
+  background: #ef6464;
+}
+
+.notification-item.today .notification-item-indicator {
+  background: #f59e0b;
+}
+
+.notification-item.tomorrow .notification-item-indicator {
+  background: #fbbf24;
+}
+
+.notification-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.notification-type {
+  color: #a78bfa;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.notification-item.overdue .notification-type {
+  color: #ef6464;
+}
+
+.notification-item.today .notification-type {
+  color: #f59e0b;
+}
+
+.notification-item-content h3 {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 14px;
+}
+
+.notification-item-content p {
+  margin: 0;
+  color: #c1c7d3;
+  font-size: 13px;
+}
+
+.notification-project,
+.notification-date {
+  color: #929bad;
+  font-size: 12px;
+}
+
+.notification-empty {
+  padding: 30px 18px;
+  color: #929bad;
+  text-align: center;
+  font-size: 14px;
+}
