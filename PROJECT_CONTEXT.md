@@ -127,6 +127,11 @@ Búsqueda global
 Notificaciones
 - Tareas vencidas, que vencen hoy, mañana y próximos vencimientos.
 - Actualización después de crear, editar o eliminar tareas.
+- Estilo conectado a variables de tema (`notification-panel.css`).
+
+Configuración
+- Comprobación manual bajo demanda de `GET /api/health` mediante `apiRequest`.
+- Selector de tema oscuro y claro persistido en `localStorage` (`devtasks:theme`) y aplicado mediante `data-theme` en `document.documentElement`, con variables CSS en `:root` y `:root[data-theme="light"]`.
 
 Sincronización de tareas
 `frontend/src/services/task.service.js` emite el evento `devtasks:tasks-updated` después de operaciones exitosas de creación, edición y eliminación. Los componentes interesados escuchan ese evento para actualizar sus datos.
@@ -137,38 +142,38 @@ La eliminación desde la interfaz:
 - Actualiza la lista local y conserva los filtros aplicados.
 - Dispara el evento de actualización para los demás componentes.
 
-8. Estado actual del desarrollo (13/12/2026)
-Revisión frontend completada y validada
-- Dashboard: revisión visual satisfactoria.
-- Projects: tarjetas, textos, estados, tareas, contadores, botones y formularios revisados.
-- Tasks: funcionalidades comprobadas. Se detectó desalineación horizontal de contenidos respecto de encabezados en tamaños menores; se corrigió en `frontend/src/styles/dashboard.css` usando tracks `minmax(0, ...)` en CSS Grid. El usuario confirmó que ahora funciona correctamente.
-- Notificaciones: icono, contador, panel, categorías y límites visuales revisados.
-- Consola del navegador: no se observaron errores; el único mensaje reportado fue la sugerencia informativa de React DevTools.
-- Network: respuestas 200, 201, 204 y 304 observadas; sin respuestas fallidas reportadas.
-- Responsive: la tabla quedó alineada tras la corrección CSS.
+8. Estado actual del desarrollo (15/12/2026)
+Revisión frontend y Configuración completadas y validada (`f4743ec`)
+- Configuración: comprobación manual de `/api/health` y selector de tema oscuro/claro persistido en `localStorage` (`devtasks:theme`) con `data-theme`.
+- Temas: variables CSS en `global.css`, cabecera (`layout.css`), controles/paneles (`dashboard.css`) y panel de notificaciones (`notification-panel.css`) adaptados a tema claro y oscuro.
+- Dashboard, Projects, Tasks y Notificaciones validados visualmente y con recarga.
+- Consola del navegador: sin errores; solo sugerencia informativa de React DevTools.
+- Network: respuestas 200, 201, 204 y 304 observadas; sin respuestas fallidas reportadas en flujo normal.
+- Responsive: alineación de la tabla corregida y confirmada visualmente.
 
-Validaciones recientes (13/12/2026)
-Backend
+Validaciones recientes
+Backend (13/12/2026)
 - `npm test`: 47/47 aprobadas, 0 fallidas.
 
-Frontend
+Frontend (15/12/2026)
 - `npm run build` ejecutado desde `frontend/`.
 - Vite 8.4.1: 2305 módulos transformados.
 - Build completado correctamente, sin errores reportados.
-- Tamaños observados: CSS 19.60 kB (gzip 4.33 kB), JS 298.64 kB (gzip 92.03 kB).
+- Tamaños observados: CSS 20.30 kB (gzip 4.43 kB), JS 301.06 kB (gzip 92.89 kB).
 
 Pendiente
-- Completar/revisar la sección Configuración del frontend. Antes de implementar, inspeccionar la ruta/componente actual, navegación, layout y estilos existentes. No inventar opciones ni agregar configuraciones que no tengan sentido para la arquitectura actual (por ejemplo, no asumir cuentas/autenticación si no existen).
-- Registrar en Git la actualización de documentación de esta etapa y verificar sincronización con `origin/main`.
+- Registrar en Git la actualización de `CHANGELOG.md` y `PROJECT_CONTEXT.md` y verificar sincronización con `origin/main`.
+- Avanzar con revisión de seguridad y validaciones del backend, revisión de Swagger y preparación de Docker.
 
 9. Estado Git y commits publicados
 Últimos commits publicados en `origin/main`:
+- `f4743ec` — `feat(frontend): add dark/light theme toggle in settings and health check`
 - `cdcd966` — `feat: add task due date notifications panel`
 - `488de69` — `feat: add task deletion, project task summaries, and responsive table layout`
 - `05f09ad` — `feat: sync project status with tasks and validate due dates`
 - `b029db3` — `feat: add global project and task search`
 
-`CHANGELOG.md` y `PROJECT_CONTEXT.md` fueron actualizados con estos hashes reales y quedan pendientes de su commit de documentación.
+`CHANGELOG.md` y `PROJECT_CONTEXT.md` se actualizan para reflejar el commit `f4743ec`.
 
 10. Procedimiento Git obligatorio
 Para cada avance funcional importante:
@@ -188,8 +193,8 @@ No subir `.env`, secretos, claves privadas, `node_modules` ni temporales. No cre
 
 11. Roadmap
 Orden acordado:
-1. Cerrar revisión frontend, incluyendo Configuración.
-2. Organizar y registrar los cambios frontend/backend pendientes en Git.
+1. Cerrar revisión frontend, incluyendo Configuración. (Completado en `f4743ec`)
+2. Organizar y registrar los cambios frontend/backend pendientes en Git. (En curso con documentación)
 3. Revisión de seguridad y validaciones del backend.
 4. Revisión de Swagger.
 5. Docker.
@@ -210,5 +215,5 @@ No empezar Docker ni despliegue antes de cerrar frontend, revisión backend, Swa
 - Incluir revisión, commit y push en cada hito importante.
 
 13. Próximo paso concreto
-1. Confirmar la actualización de `CHANGELOG.md` y `PROJECT_CONTEXT.md` y realizar su commit + push.
-2. Inspeccionar la sección Configuración existente (componente, ruta, navegación y CSS) antes de decidir su implementación.
+1. Confirmar el commit + push de `CHANGELOG.md` y `PROJECT_CONTEXT.md`.
+2. Iniciar la revisión de seguridad y validaciones del backend inspeccionando `src/app.js`, `src/server.js`, rutas, validadores y middleware.
