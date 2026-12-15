@@ -1,4 +1,4 @@
-
+﻿
 const MAX_UNSIGNED_INT = 4294967295;
 
 const ALLOWED_TASK_STATUSES = [
@@ -38,10 +38,22 @@ function sendValidationError(res, message) {
 }
 
 function isValidId(value) {
+    if (typeof value === 'number') {
+        return (
+            Number.isInteger(value) &&
+            value > 0 &&
+            value <= MAX_UNSIGNED_INT
+        );
+    }
+
+    if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) {
+        return false;
+    }
+
     const id = Number(value);
 
     return (
-        Number.isInteger(id) &&
+        Number.isSafeInteger(id) &&
         id > 0 &&
         id <= MAX_UNSIGNED_INT
     );
