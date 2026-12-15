@@ -1,4 +1,4 @@
-
+﻿
 /* Estructura principal */
 
 .app-layout {
@@ -60,7 +60,7 @@
   font-size: 11px;
 }
 
-/* Navegación */
+/* NavegaciÃ³n */
 
 .sidebar-section {
   display: flex;
@@ -166,7 +166,7 @@
   min-height: 108px;
   padding: 23px 35px;
 
-  background: #11141c;
+  background: var(--bg-header);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -206,7 +206,7 @@
 }
 
 .icon-button:hover {
-  color: white;
+  color: var(--text-primary);
   background: var(--bg-panel-hover);
 }
 
@@ -219,7 +219,7 @@
   height: 7px;
 
   background: #f16e79;
-  border: 1px solid #11141c;
+  border: 1px solid var(--bg-header);
   border-radius: 50%;
 }
 
@@ -283,7 +283,7 @@
   color: var(--accent-hover);
 }
 
-/* Diseño adaptable */
+/* DiseÃ±o adaptable */
 
 @media (max-width: 900px) {
   .sidebar {
@@ -346,3 +346,5 @@
     display: none;
   }
 }
+
+

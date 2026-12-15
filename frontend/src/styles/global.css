@@ -1,5 +1,4 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   font-family: 'Inter', sans-serif;
@@ -12,6 +11,9 @@
   --bg-sidebar: #141720;
   --bg-panel: #191e29;
   --bg-panel-hover: #202635;
+  --bg-header: #11141c;
+  --bg-input: #11151f;
+  --bg-track: #2b3040;
 
   --border-color: #292f3d;
 
@@ -28,6 +30,28 @@
   --purple: #a18cff;
 }
 
+:root[data-theme="light"] {
+  color: #182032;
+  background: #f4f6fb;
+
+  --bg-main: #f4f6fb;
+  --bg-sidebar: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-panel-hover: #eef2f9;
+  --bg-header: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-track: #e2e8f0;
+
+  --border-color: #dce3ef;
+
+  --text-primary: #182032;
+  --text-secondary: #4b5568;
+  --text-muted: #6b768c;
+
+  --accent: #6d5dfc;
+  --accent-hover: #5846eb;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -36,7 +60,9 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--text-primary);
   background: var(--bg-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button {
