@@ -1,5 +1,5 @@
-
-import express from 'express';
+﻿import express from 'express';
+import cors from 'cors';
 import helmet from 'helmet';
 
 import swaggerUi from 'swagger-ui-express';
@@ -16,7 +16,25 @@ import {
 
 const app = express();
 
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : null;
+
+const corsOptions = allowedOrigins
+  ? {
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+      },
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    }
+  : {};
+
 // Middlewares generales.
+app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.json({ limit: '10kb' }));
 
