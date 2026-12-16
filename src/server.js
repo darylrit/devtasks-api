@@ -1,13 +1,13 @@
-
-import 'dotenv/config';
+﻿import 'dotenv/config';
 
 import app from './app.js';
 
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
 
-const server = app.listen(PORT, '127.0.0.1', () => {
+const server = app.listen(PORT, HOST, () => {
   console.log(
-    `DevTasks API running at http://127.0.0.1:${PORT}`
+    `DevTasks API running at http://${HOST}:${PORT}`
   );
 });
 

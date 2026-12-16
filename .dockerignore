@@ -1,0 +1,13 @@
+﻿node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.gitattributes
+frontend/node_modules
+frontend/dist
+tests
+CHANGELOG.md
+PROJECT_CONTEXT.md
