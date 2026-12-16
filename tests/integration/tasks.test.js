@@ -1,4 +1,4 @@
-
+﻿
 import 'dotenv/config';
 
 // IMPORTANTE: utilizar exclusivamente la base de datos de pruebas.
@@ -14,8 +14,8 @@ import {
 import assert from 'node:assert/strict';
 import request from 'supertest';
 
-// Importaciones dinámicas para garantizar que DB_NAME
-// esté configurada antes de crear el pool de conexiones.
+// Importaciones dinÃ¡micas para garantizar que DB_NAME
+// estÃ© configurada antes de crear el pool de conexiones.
 const { default: app } = await import('../../src/app.js');
 const { default: pool } = await import('../../src/config/database.js');
 
@@ -23,8 +23,8 @@ describe('Tasks API - Integration tests', () => {
 
     // Eliminar los datos antes de cada prueba.
     beforeEach(async () => {
-        await pool.execute('DELETE FROM tasks');
-        await pool.execute('DELETE FROM projects');
+        await pool.query('DELETE FROM tasks');
+        await pool.query('DELETE FROM projects');
     });
 
     // Cerrar las conexiones al finalizar.
@@ -107,8 +107,8 @@ describe('Tasks API - Integration tests', () => {
         return `${values.year}-${values.month}-${values.day}`;
     }
 
-    // Obtener una fecha desplazada respecto al día actual.
-    // Por ejemplo: -1 = ayer, 1 = mañana.
+    // Obtener una fecha desplazada respecto al dÃ­a actual.
+    // Por ejemplo: -1 = ayer, 1 = maÃ±ana.
     function getDateOffset(days) {
         const [year, month, day] = getTodayDate()
             .split('-')
@@ -125,7 +125,7 @@ describe('Tasks API - Integration tests', () => {
     // GET /api/tasks
     // --------------------------------------------------
 
-    it('GET /api/tasks - debería devolver una lista vacía', async () => {
+    it('GET /api/tasks - deberÃ­a devolver una lista vacÃ­a', async () => {
         const response = await request(app)
             .get('/api/tasks');
 
@@ -133,7 +133,7 @@ describe('Tasks API - Integration tests', () => {
         assert.deepEqual(response.body.data, []);
     });
 
-    it('GET /api/tasks - debería devolver todas las tareas', async () => {
+    it('GET /api/tasks - deberÃ­a devolver todas las tareas', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, { title: 'Tarea 1' });
@@ -146,7 +146,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.length, 2);
     });
 
-    it('GET /api/tasks - debería filtrar por proyecto, estado y prioridad', async () => {
+    it('GET /api/tasks - deberÃ­a filtrar por proyecto, estado y prioridad', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, {
@@ -183,7 +183,7 @@ describe('Tasks API - Integration tests', () => {
         );
     });
 
-    it('GET /api/tasks - debería rechazar filtros inválidos', async () => {
+    it('GET /api/tasks - deberÃ­a rechazar filtros invÃ¡lidos', async () => {
         const response = await request(app)
             .get('/api/tasks')
             .query({
@@ -197,7 +197,7 @@ describe('Tasks API - Integration tests', () => {
     // GET /api/tasks/:id
     // --------------------------------------------------
 
-    it('GET /api/tasks/:id - debería obtener una tarea existente', async () => {
+    it('GET /api/tasks/:id - deberÃ­a obtener una tarea existente', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -209,14 +209,14 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.title, 'Tarea de prueba');
     });
 
-    it('GET /api/tasks/:id - debería devolver 404 si no existe', async () => {
+    it('GET /api/tasks/:id - deberÃ­a devolver 404 si no existe', async () => {
         const response = await request(app)
             .get('/api/tasks/999999');
 
         assert.equal(response.status, 404);
     });
 
-    it('GET /api/tasks/:id - debería rechazar un ID inválido', async () => {
+    it('GET /api/tasks/:id - deberÃ­a rechazar un ID invÃ¡lido', async () => {
         const response = await request(app)
             .get('/api/tasks/abc');
 
@@ -227,7 +227,7 @@ describe('Tasks API - Integration tests', () => {
     // POST /api/tasks
     // --------------------------------------------------
 
-    it('POST /api/tasks - debería crear una tarea', async () => {
+    it('POST /api/tasks - deberÃ­a crear una tarea', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -246,7 +246,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.due_date, null);
     });
 
-    it('POST /api/tasks - debería rechazar un título vacío', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar un tÃ­tulo vacÃ­o', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -259,35 +259,35 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar un estado inválido', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar un estado invÃ¡lido', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
             .post('/api/tasks')
             .send({
                 project_id: projectId,
-                title: 'Tarea inválida',
+                title: 'Tarea invÃ¡lida',
                 status: 'invalid',
             });
 
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar una fecha inválida', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar una fecha invÃ¡lida', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
             .post('/api/tasks')
             .send({
                 project_id: projectId,
-                title: 'Tarea con fecha inválida',
+                title: 'Tarea con fecha invÃ¡lida',
                 due_date: '2026-02-30',
             });
 
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar una fecha anterior a hoy', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar una fecha anterior a hoy', async () => {
     const projectId = await createProject();
 
     const response = await request(app)
@@ -301,7 +301,7 @@ describe('Tasks API - Integration tests', () => {
     assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería aceptar una fecha igual a hoy', async () => {
+    it('POST /api/tasks - deberÃ­a aceptar una fecha igual a hoy', async () => {
     const projectId = await createProject();
 
     // Obtener la fecha actual de Uruguay.
@@ -319,7 +319,7 @@ describe('Tasks API - Integration tests', () => {
     assert.equal(response.body.data.due_date.slice(0, 10), today);
     });
 
-    it('POST /api/tasks - debería aceptar una fecha futura', async () => {
+    it('POST /api/tasks - deberÃ­a aceptar una fecha futura', async () => {
         const projectId = await createProject();
 
         const futureDate = getDateOffset(5);
@@ -336,7 +336,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.due_date.slice(0, 10), futureDate);
     });
 
-    it('POST /api/tasks - debería devolver 404 si el proyecto no existe', async () => {
+    it('POST /api/tasks - deberÃ­a devolver 404 si el proyecto no existe', async () => {
         const response = await request(app)
             .post('/api/tasks')
             .send({
@@ -351,7 +351,7 @@ describe('Tasks API - Integration tests', () => {
     // PUT /api/tasks/:id
     // --------------------------------------------------
 
-    it('PUT /api/tasks/:id - debería actualizar una tarea', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a actualizar una tarea', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -360,7 +360,7 @@ describe('Tasks API - Integration tests', () => {
             .send({
                 project_id: projectId,
                 title: 'Tarea actualizada',
-                description: 'Descripción modificada',
+                description: 'DescripciÃ³n modificada',
                 status: 'in_progress',
                 priority: 'high',
                 due_date: '2026-12-20',
@@ -372,7 +372,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.priority, 'high');
     });
 
-    it('PUT /api/tasks/:id - debería rechazar datos incompletos', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a rechazar datos incompletos', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -380,13 +380,13 @@ describe('Tasks API - Integration tests', () => {
             .put(`/api/tasks/${task.id}`)
             .send({
                 project_id: projectId,
-                title: 'Nuevo título',
+                title: 'Nuevo tÃ­tulo',
             });
 
         assert.equal(response.status, 400);
     });
 
-    it('PUT /api/tasks/:id - debería devolver 404 si la tarea no existe', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a devolver 404 si la tarea no existe', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -407,7 +407,7 @@ describe('Tasks API - Integration tests', () => {
     // DELETE /api/tasks/:id
     // --------------------------------------------------
 
-    it('DELETE /api/tasks/:id - debería eliminar una tarea', async () => {
+    it('DELETE /api/tasks/:id - deberÃ­a eliminar una tarea', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -422,7 +422,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(getResponse.status, 404);
     });
 
-    it('DELETE /api/tasks/:id - debería devolver 404 si no existe', async () => {
+    it('DELETE /api/tasks/:id - deberÃ­a devolver 404 si no existe', async () => {
         const response = await request(app)
             .delete('/api/tasks/999999');
 
@@ -433,7 +433,7 @@ describe('Tasks API - Integration tests', () => {
     // GET /api/projects/:id/tasks
     // --------------------------------------------------
 
-    it('GET /api/projects/:id/tasks - debería devolver las tareas del proyecto', async () => {
+    it('GET /api/projects/:id/tasks - deberÃ­a devolver las tareas del proyecto', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, { title: 'Tarea del proyecto 1' });
@@ -446,7 +446,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.body.data.length, 2);
     });
 
-    it('GET /api/projects/:id/tasks - debería devolver una lista vacía si no hay tareas', async () => {
+    it('GET /api/projects/:id/tasks - deberÃ­a devolver una lista vacÃ­a si no hay tareas', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -456,7 +456,7 @@ describe('Tasks API - Integration tests', () => {
         assert.deepEqual(response.body.data, []);
     });
 
-    it('GET /api/projects/:id/tasks - debería devolver 404 si el proyecto no existe', async () => {
+    it('GET /api/projects/:id/tasks - deberÃ­a devolver 404 si el proyecto no existe', async () => {
         const response = await request(app)
             .get('/api/projects/999999/tasks');
 
@@ -468,7 +468,7 @@ describe('Tasks API - Integration tests', () => {
     // VALIDACIONES ADICIONALES
     // --------------------------------------------------
 
-    it('POST /api/tasks - debería rechazar propiedades no permitidas', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar propiedades no permitidas', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -482,7 +482,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar títulos de más de 150 caracteres', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar tÃ­tulos de mÃ¡s de 150 caracteres', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
@@ -495,32 +495,32 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar una prioridad inválida', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar una prioridad invÃ¡lida', async () => {
         const projectId = await createProject();
 
         const response = await request(app)
             .post('/api/tasks')
             .send({
                 project_id: projectId,
-                title: 'Tarea con prioridad inválida',
+                title: 'Tarea con prioridad invÃ¡lida',
                 priority: 'urgent',
             });
 
         assert.equal(response.status, 400);
     });
 
-    it('POST /api/tasks - debería rechazar un ID de proyecto inválido', async () => {
+    it('POST /api/tasks - deberÃ­a rechazar un ID de proyecto invÃ¡lido', async () => {
         const response = await request(app)
             .post('/api/tasks')
             .send({
                 project_id: 'abc',
-                title: 'Tarea con proyecto inválido',
+                title: 'Tarea con proyecto invÃ¡lido',
             });
 
         assert.equal(response.status, 400);
     });
 
-    it('PUT /api/tasks/:id - debería rechazar un proyecto inexistente', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a rechazar un proyecto inexistente', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -538,7 +538,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(response.status, 404);
     });
 
-    it('DELETE /api/projects/:id - debería eliminar también sus tareas', async () => {
+    it('DELETE /api/projects/:id - deberÃ­a eliminar tambiÃ©n sus tareas', async () => {
         const projectId = await createProject();
         const task = await createTask(projectId);
 
@@ -555,10 +555,10 @@ describe('Tasks API - Integration tests', () => {
 
 
     // --------------------------------------------------
-    // SINCRONIZACIÓN AUTOMÁTICA DEL ESTADO DEL PROYECTO
+    // SINCRONIZACIÃ“N AUTOMÃTICA DEL ESTADO DEL PROYECTO
     // --------------------------------------------------
 
-    it('POST /api/tasks - debería mantener el proyecto activo al crear una tarea pendiente', async () => {
+    it('POST /api/tasks - deberÃ­a mantener el proyecto activo al crear una tarea pendiente', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, {
@@ -570,7 +570,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'active');
     });
 
-    it('POST /api/tasks - debería completar el proyecto al crear una tarea completada', async () => {
+    it('POST /api/tasks - deberÃ­a completar el proyecto al crear una tarea completada', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, {
@@ -582,7 +582,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'completed');
     });
 
-    it('PUT /api/tasks/:id - debería completar el proyecto al completar todas sus tareas', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a completar el proyecto al completar todas sus tareas', async () => {
         const projectId = await createProject();
 
         const task = await createTask(projectId);
@@ -596,7 +596,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'completed');
     });
 
-    it('PUT /api/tasks/:id - debería volver a activar el proyecto al reabrir una tarea', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a volver a activar el proyecto al reabrir una tarea', async () => {
         const projectId = await createProject();
 
         const task = await createTask(projectId, {
@@ -612,7 +612,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'active');
     });
 
-    it('PUT /api/tasks/:id - debería mantener activo el proyecto si tiene tareas pendientes', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a mantener activo el proyecto si tiene tareas pendientes', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, {
@@ -630,7 +630,7 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'active');
     });
 
-    it('DELETE /api/tasks/:id - debería completar el proyecto al eliminar su última tarea pendiente', async () => {
+    it('DELETE /api/tasks/:id - deberÃ­a completar el proyecto al eliminar su Ãºltima tarea pendiente', async () => {
         const projectId = await createProject();
 
         await createTask(projectId, {
@@ -652,20 +652,20 @@ describe('Tasks API - Integration tests', () => {
         assert.equal(project.status, 'completed');
     });
 
-    it('DELETE /api/tasks/:id - debería conservar el estado del proyecto al eliminar su única tarea', async () => {
+    it('DELETE /api/tasks/:id - deberÃ­a conservar el estado del proyecto al eliminar su Ãºnica tarea', async () => {
     const projectId = await createProject();
 
     const task = await createTask(projectId, {
-        title: 'Única tarea del proyecto',
+        title: 'Ãšnica tarea del proyecto',
         status: 'completed'
     });
 
-    // Comprobar que el proyecto quedó completado.
+    // Comprobar que el proyecto quedÃ³ completado.
     const projectBeforeDelete = await getProject(projectId);
 
     assert.equal(projectBeforeDelete.status, 'completed');
 
-    // Eliminar la única tarea.
+    // Eliminar la Ãºnica tarea.
     await request(app)
         .delete(`/api/tasks/${task.id}`)
         .expect(204);
@@ -676,7 +676,7 @@ describe('Tasks API - Integration tests', () => {
     assert.equal(projectAfterDelete.status, 'completed');
     });
 
-    it('PUT /api/tasks/:id - debería sincronizar ambos proyectos al mover una tarea', async () => {
+    it('PUT /api/tasks/:id - deberÃ­a sincronizar ambos proyectos al mover una tarea', async () => {
         const firstProjectId = await createProject();
         const secondProjectId = await createProject();
 
@@ -686,7 +686,7 @@ describe('Tasks API - Integration tests', () => {
         });
 
         const completedTask = await createTask(firstProjectId, {
-            title: 'Tarea que se moverá',
+            title: 'Tarea que se moverÃ¡',
             status: 'completed'
         });
 
@@ -707,3 +707,4 @@ describe('Tasks API - Integration tests', () => {
     });
 
 });
+

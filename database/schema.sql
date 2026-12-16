@@ -1,66 +1,70 @@
--- =====================================================
+﻿-- =====================================================
 -- DevTasks API
--- Database schema
--- MySQL 9.7+
+-- Database schema (PostgreSQL)
 -- =====================================================
 
-CREATE DATABASE IF NOT EXISTS devtasks
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE devtasks;
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
 -- =====================================================
 -- Projects
 -- =====================================================
 
 CREATE TABLE IF NOT EXISTS projects (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    description TEXT NULL,
-    status ENUM('active', 'completed', 'paused')
-        NOT NULL DEFAULT 'active',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  description TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'active'
+    CHECK (status IN ('active', 'completed', 'paused')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+DROP TRIGGER IF EXISTS trg_projects_updated_at ON projects;
+CREATE TRIGGER trg_projects_updated_at
+BEFORE UPDATE ON projects
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
+
+-- =====================================================
+-- Tasks
+-- =====================================================
 
 CREATE TABLE IF NOT EXISTS tasks (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  project_id BIGINT NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'in_progress', 'completed')),
+  priority VARCHAR(20) NOT NULL DEFAULT 'medium'
+    CHECK (priority IN ('low', 'medium', 'high')),
+  due_date DATE NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tasks_project
+    FOREIGN KEY (project_id)
+    REFERENCES projects(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
 
-    project_id INT UNSIGNED NOT NULL,
+DROP TRIGGER IF EXISTS trg_tasks_updated_at ON tasks;
+CREATE TRIGGER trg_tasks_updated_at
+BEFORE UPDATE ON tasks
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();
 
-    title VARCHAR(150) NOT NULL,
-    description TEXT NULL,
+CREATE INDEX IF NOT EXISTS idx_tasks_project_status
+  ON tasks (project_id, status);
 
-    status ENUM(
-        'pending',
-        'in_progress',
-        'completed'
-    ) NOT NULL DEFAULT 'pending',
+CREATE INDEX IF NOT EXISTS idx_tasks_status
+  ON tasks (status);
 
-    priority ENUM(
-        'low',
-        'medium',
-        'high'
-    ) NOT NULL DEFAULT 'medium',
-
-    due_date DATE NULL,
-
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_tasks_project
-        FOREIGN KEY (project_id)
-        REFERENCES projects(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-
-    INDEX idx_tasks_project_status (project_id, status),
-    INDEX idx_tasks_status (status),
-    INDEX idx_tasks_due_date (due_date)
-
-) ENGINE=InnoDB;
+CREATE INDEX IF NOT EXISTS idx_tasks_due_date
+  ON tasks (due_date);

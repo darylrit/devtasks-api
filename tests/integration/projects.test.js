@@ -1,8 +1,8 @@
-
+﻿
 import 'dotenv/config';
 
 // IMPORTANTE: seleccionar la base de datos de pruebas
-// antes de importar la aplicación y el pool de conexiones.
+// antes de importar la aplicaciÃ³n y el pool de conexiones.
 process.env.DB_NAME = 'devtasks_test';
 
 import test, {
@@ -15,7 +15,7 @@ import test, {
 import assert from 'node:assert/strict';
 import request from 'supertest';
 
-// Importaciones dinámicas para asegurar que DB_NAME
+// Importaciones dinÃ¡micas para asegurar que DB_NAME
 // ya tenga el valor de la base de datos de pruebas.
 const { default: app } = await import('../../src/app.js');
 const { default: pool } = await import('../../src/config/database.js');
@@ -23,7 +23,7 @@ const { default: pool } = await import('../../src/config/database.js');
 describe('Projects API - Integration tests', () => {
   // Limpiar la tabla antes de cada prueba.
   beforeEach(async () => {
-    await pool.execute('DELETE FROM projects');
+    await pool.query('DELETE FROM projects');
   });
 
   // Cerrar el pool al finalizar todas las pruebas.
@@ -31,7 +31,7 @@ describe('Projects API - Integration tests', () => {
     await pool.end();
   });
 
-  it('GET /api/projects - debería devolver una lista vacía', async () => {
+  it('GET /api/projects - deberÃ­a devolver una lista vacÃ­a', async () => {
     const response = await request(app)
       .get('/api/projects');
 
@@ -39,7 +39,7 @@ describe('Projects API - Integration tests', () => {
     assert.deepEqual(response.body.data, []);
   });
 
-  it('POST /api/projects - debería crear un proyecto', async () => {
+  it('POST /api/projects - deberÃ­a crear un proyecto', async () => {
     const response = await request(app)
       .post('/api/projects')
       .send({
@@ -53,7 +53,7 @@ describe('Projects API - Integration tests', () => {
     assert.ok(response.body.data.id);
   });
 
-  it('POST /api/projects - debería rechazar un nombre vacío', async () => {
+  it('POST /api/projects - deberÃ­a rechazar un nombre vacÃ­o', async () => {
     const response = await request(app)
       .post('/api/projects')
       .send({
@@ -63,7 +63,7 @@ describe('Projects API - Integration tests', () => {
     assert.equal(response.status, 400);
   });
 
-  it('GET /api/projects/:id - debería obtener un proyecto existente', async () => {
+  it('GET /api/projects/:id - deberÃ­a obtener un proyecto existente', async () => {
     const created = await request(app)
       .post('/api/projects')
       .send({
@@ -80,7 +80,7 @@ describe('Projects API - Integration tests', () => {
     assert.equal(response.body.data.name, 'Proyecto para consultar');
   });
 
-  it('PUT /api/projects/:id - debería actualizar un proyecto', async () => {
+  it('PUT /api/projects/:id - deberÃ­a actualizar un proyecto', async () => {
     const created = await request(app)
       .post('/api/projects')
       .send({
@@ -93,17 +93,17 @@ describe('Projects API - Integration tests', () => {
       .put(`/api/projects/${projectId}`)
       .send({
         name: 'Proyecto actualizado',
-        description: 'Descripción modificada',
+        description: 'DescripciÃ³n modificada',
         status: 'completed',
       });
 
     assert.equal(response.status, 200);
     assert.equal(response.body.data.name, 'Proyecto actualizado');
-    assert.equal(response.body.data.description, 'Descripción modificada');
+    assert.equal(response.body.data.description, 'DescripciÃ³n modificada');
     assert.equal(response.body.data.status, 'completed');
   });
 
-  it('PUT /api/projects/:id - debería rechazar datos incompletos', async () => {
+  it('PUT /api/projects/:id - deberÃ­a rechazar datos incompletos', async () => {
     const created = await request(app)
       .post('/api/projects')
       .send({
@@ -121,7 +121,7 @@ describe('Projects API - Integration tests', () => {
     assert.equal(response.status, 400);
   });
 
-  it('DELETE /api/projects/:id - debería eliminar un proyecto', async () => {
+  it('DELETE /api/projects/:id - deberÃ­a eliminar un proyecto', async () => {
     const created = await request(app)
       .post('/api/projects')
       .send({
@@ -141,14 +141,14 @@ describe('Projects API - Integration tests', () => {
     assert.equal(getResponse.status, 404);
   });
 
-  it('GET /api/projects/:id - debería rechazar un ID inválido', async () => {
+  it('GET /api/projects/:id - deberÃ­a rechazar un ID invÃ¡lido', async () => {
     const response = await request(app)
       .get('/api/projects/abc');
 
     assert.equal(response.status, 400);
   });
 
-  it('GET /ruta-inexistente - debería devolver 404', async () => {
+  it('GET /ruta-inexistente - deberÃ­a devolver 404', async () => {
     const response = await request(app)
       .get('/ruta-inexistente');
 
@@ -156,10 +156,11 @@ describe('Projects API - Integration tests', () => {
     assert.ok(response.body.message);
   });
 
-  it('GET /api/health - debería comprobar el estado de la API', async () => {
+  it('GET /api/health - deberÃ­a comprobar el estado de la API', async () => {
     const response = await request(app)
       .get('/api/health');
 
     assert.equal(response.status, 200);
   });
 });
+

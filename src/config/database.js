@@ -1,25 +1,27 @@
+﻿import pg from 'pg';
 
-import { createPool } from 'mysql2/promise';
-import { readFileSync } from 'node:fs';
+const { Pool } = pg;
 
-const serverPublicKey = readFileSync(
-  new URL('./mysql-public-key.pem', import.meta.url),
-  'utf8'
-);
+const useSsl =
+  process.env.DB_SSL === 'true' ||
+  process.env.NODE_ENV === 'production';
 
-const pool = createPool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+const poolConfig = process.env.DATABASE_URL
+  ? {
+      connectionString: process.env.DATABASE_URL,
+      ssl: useSsl ? { rejectUnauthorized: false } : false,
+      max: 10,
+    }
+  : {
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT) || 5432,
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+      max: 10,
+    };
 
-  // Clave pública RSA confiable de nuestro servidor MySQL.
-  serverPublicKey,
-
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-});
+const pool = new Pool(poolConfig);
 
 export default pool;
